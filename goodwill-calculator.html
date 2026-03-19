@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP Goodwill Gesture Calculator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080818;--accent:#c9a54e;--accent-glow:rgba(201,165,78,.25);
+  --green:#22c55e;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;--purple:#7c3aed;--silver:#94a3b8;
+  --text:#e2e8f0;--muted:rgba(255,255,255,.45);--faint:rgba(255,255,255,.08);
+  --glass:rgba(255,255,255,.05);--glass-border:rgba(255,255,255,.08);
+  --glass-hover:rgba(255,255,255,.1);--glass-border-hover:rgba(255,255,255,.15);
+  --radius:14px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg,#0a0a1a 0%,#12082a 40%,#081a2a 70%,#0a0a1a 100%);z-index:-2}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:.2;z-index:-1;pointer-events:none}
+.orb-1{width:350px;height:350px;background:var(--purple);top:-100px;right:-80px;animation:orbA 10s ease-in-out infinite alternate}
+.orb-2{width:280px;height:280px;background:var(--blue);bottom:-60px;left:-80px;animation:orbA 12s ease-in-out infinite alternate-reverse}
+.orb-3{width:200px;height:200px;background:var(--accent);top:40%;left:30%;animation:orbB 14s ease-in-out infinite alternate}
+@keyframes orbA{0%{transform:translate(0,0) scale(1)}100%{transform:translate(30px,-30px) scale(1.15)}}
+@keyframes orbB{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-20px,25px) scale(1.1)}}
+
+h1{font-size:1.4rem;color:var(--accent);font-weight:700}
+h2{font-size:1.05rem;color:var(--accent);margin-bottom:12px;font-weight:600}
+h3{color:var(--muted);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px;font-size:.72rem}
+
+.glass{background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--glass-border);border-radius:var(--radius);padding:20px;transition:border-color .4s,box-shadow .4s,background .4s}
+.glass:hover{border-color:var(--glass-border-hover);background:var(--glass-hover)}
+.glass-glow:hover{box-shadow:0 0 30px rgba(201,165,78,.06)}
+
+.fade-up{animation:fadeUp .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.delay-1{animation-delay:.1s}.delay-2{animation-delay:.2s}.delay-3{animation-delay:.3s}
+
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;margin-bottom:16px}
+.header-left{display:flex;align-items:center;gap:12px}
+.header .logo{font-size:1.6rem;animation:logoPulse 3s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px rgba(201,165,78,.3))}50%{transform:scale(1.05);filter:drop-shadow(0 0 8px rgba(201,165,78,.5))}}
+.header-right{display:flex;gap:8px}
+
+button{cursor:pointer;border:none;border-radius:8px;font-size:.85rem;font-weight:600;padding:8px 16px;transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+button:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#d4af5a);color:#000;box-shadow:0 0 15px var(--accent-glow)}
+.btn-primary:hover{box-shadow:0 0 25px rgba(201,165,78,.4);transform:translateY(-1px)}
+.btn-secondary{background:var(--glass);color:var(--text);border:1px solid var(--glass-border);backdrop-filter:blur(12px)}
+.btn-secondary:hover{border-color:var(--glass-border-hover);background:var(--glass-hover)}
+.btn-green{background:linear-gradient(135deg,var(--green),#2dd96b);color:#000;box-shadow:0 0 12px rgba(34,197,94,.2)}
+.btn-green:hover{box-shadow:0 0 20px rgba(34,197,94,.35)}
+.btn-sm{padding:6px 12px;font-size:.8rem}
+.btn-red{background:var(--red);color:#fff}
+
+.setup-banner{background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.12);border-radius:var(--radius);padding:12px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;font-size:.88rem;backdrop-filter:blur(12px);transition:all .4s}
+.setup-banner.connected{background:rgba(34,197,94,.04);border-color:rgba(34,197,94,.15)}
+.setup-banner .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;transition:all .4s}
+.setup-banner .dot.off{background:var(--amber);box-shadow:0 0 6px rgba(245,158,11,.4)}
+.setup-banner .dot.on{background:var(--green);box-shadow:0 0 6px rgba(34,197,94,.4);animation:dotPulse 2s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 6px rgba(34,197,94,.4)}50%{box-shadow:0 0 12px rgba(34,197,94,.6)}}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+label{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid var(--glass-border);color:var(--text);border-radius:8px;padding:10px 12px;font-size:.95rem;font-family:inherit;width:100%;transition:all .3s;backdrop-filter:blur(8px)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(201,165,78,.4);box-shadow:0 0 15px var(--accent-glow)}
+select{cursor:pointer}
+select option{background:#1a1a33;color:var(--text)}
+textarea{resize:vertical;min-height:60px}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.7)}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.checkbox-row input[type="checkbox"]{width:auto;accent-color:var(--accent)}
+.checkbox-row label{text-transform:none;font-size:.85rem}
+
+/* Tier selector cards */
+.tier-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.tier-card{padding:14px 10px;border-radius:10px;text-align:center;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);backdrop-filter:blur(12px);border:1px solid var(--glass-border);background:var(--glass)}
+.tier-card:hover{transform:translateY(-2px);background:var(--glass-hover)}
+.tier-card.active{transform:translateY(-2px)}
+.tier-card .tier-icon{font-size:1.5rem;display:block;margin-bottom:4px}
+.tier-card .tier-name{font-size:.82rem;font-weight:700;display:block}
+.tier-silver.active{border-color:rgba(148,163,184,.5);box-shadow:0 0 20px rgba(148,163,184,.15);background:rgba(148,163,184,.08)}
+.tier-gold.active{border-color:rgba(234,179,8,.5);box-shadow:0 0 20px rgba(234,179,8,.15);background:rgba(234,179,8,.08)}
+.tier-platinum.active{border-color:rgba(96,165,250,.5);box-shadow:0 0 20px rgba(96,165,250,.15);background:rgba(96,165,250,.08)}
+.tier-black.active{border-color:rgba(201,165,78,.5);box-shadow:0 0 20px rgba(201,165,78,.15);background:rgba(201,165,78,.08)}
+
+.results-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;color:var(--muted);text-align:center;gap:12px}
+.results-placeholder .icon{font-size:2.5rem;opacity:.4;animation:placeholderFloat 4s ease-in-out infinite}
+@keyframes placeholderFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.status-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:10px;font-weight:700;font-size:.95rem;margin-bottom:16px;animation:badgeIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes badgeIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.status-green{background:rgba(34,197,94,.08);color:var(--green);border:1px solid rgba(34,197,94,.25);box-shadow:0 0 20px rgba(34,197,94,.1);animation:badgeIn .4s cubic-bezier(.34,1.56,.64,1),glowGreen 3s ease-in-out infinite}
+.status-amber{background:rgba(245,158,11,.08);color:var(--amber);border:1px solid rgba(245,158,11,.25);box-shadow:0 0 20px rgba(245,158,11,.1);animation:badgeIn .4s cubic-bezier(.34,1.56,.64,1),glowAmber 3s ease-in-out infinite}
+.status-red{background:rgba(239,68,68,.08);color:var(--red);border:1px solid rgba(239,68,68,.25);box-shadow:0 0 20px rgba(239,68,68,.1);animation:badgeIn .4s cubic-bezier(.34,1.56,.64,1),glowRed 3s ease-in-out infinite}
+@keyframes glowGreen{0%,100%{box-shadow:0 0 20px rgba(34,197,94,.1)}50%{box-shadow:0 0 30px rgba(34,197,94,.2)}}
+@keyframes glowAmber{0%,100%{box-shadow:0 0 20px rgba(245,158,11,.1)}50%{box-shadow:0 0 30px rgba(245,158,11,.2)}}
+@keyframes glowRed{0%,100%{box-shadow:0 0 20px rgba(239,68,68,.1)}50%{box-shadow:0 0 30px rgba(239,68,68,.2)}}
+
+.bonus-health{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.health-card{flex:1;min-width:140px;padding:10px 14px;border-radius:10px;font-size:.85rem;backdrop-filter:blur(12px);transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.health-card:hover{transform:translateY(-2px)}
+.health-card .hl{font-size:1rem;font-weight:700;display:block;margin-top:2px}
+.health-ok{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.15);color:var(--green)}
+.health-ok:hover{box-shadow:0 0 20px rgba(34,197,94,.1)}
+.health-warn{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);color:var(--amber)}
+.health-warn:hover{box-shadow:0 0 20px rgba(245,158,11,.1)}
+.health-over{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);color:var(--red)}
+.health-over:hover{box-shadow:0 0 20px rgba(239,68,68,.1)}
+
+.breakdown{background:rgba(255,255,255,.03);border:1px solid var(--glass-border);border-radius:10px;padding:16px;margin:12px 0;font-family:'Courier New',monospace;font-size:.85rem;line-height:1.8;backdrop-filter:blur(12px)}
+.breakdown .row{display:flex;justify-content:space-between}
+.breakdown .divider{border-top:1px dashed rgba(255,255,255,.08);margin:8px 0}
+.breakdown .green{color:var(--green)}
+.breakdown .red{color:var(--red)}
+
+.range-display{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.range-card{padding:12px;border-radius:10px;text-align:center;font-size:.85rem;backdrop-filter:blur(12px);transition:all .3s cubic-bezier(.34,1.56,.64,1);cursor:default}
+.range-card:hover{transform:translateY(-3px)}
+.range-card .amount{font-size:1.15rem;font-weight:700;display:block;margin-top:4px}
+.range-conservative{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);color:var(--blue)}
+.range-conservative:hover{box-shadow:0 0 25px rgba(59,130,246,.12)}
+.range-recommended{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:var(--green);box-shadow:0 0 15px rgba(34,197,94,.08)}
+.range-recommended:hover{box-shadow:0 0 30px rgba(34,197,94,.18)}
+.range-max{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);color:var(--amber)}
+.range-max:hover{box-shadow:0 0 25px rgba(245,158,11,.12)}
+
+.reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.reward-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:14px;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;backdrop-filter:blur(12px)}
+.reward-card:hover{border-color:rgba(201,165,78,.3);transform:translateY(-2px);box-shadow:0 0 20px var(--accent-glow)}
+.reward-card.selected{border-color:rgba(201,165,78,.5);background:rgba(201,165,78,.06);box-shadow:0 0 25px var(--accent-glow)}
+.reward-card .reward-icon{font-size:1.3rem;margin-bottom:4px;display:block}
+.reward-card .reward-type{font-size:.72rem;color:var(--muted);text-transform:uppercase;font-weight:600;letter-spacing:.5px}
+.reward-card .reward-value{font-size:1.1rem;font-weight:700;color:var(--accent);display:block;margin-top:4px}
+.reward-card .reward-note{font-size:.72rem;color:var(--muted);margin-top:4px;display:block}
+.reward-card .coin-rec{font-size:.72rem;color:var(--amber);margin-top:4px;display:block;font-weight:600}
+.reward-check{position:absolute;top:8px;right:10px;color:var(--accent);font-size:.95rem;display:none;filter:drop-shadow(0 0 4px var(--accent-glow))}
+.reward-card.selected .reward-check{display:block}
+
+.offers-grid{display:grid;gap:8px;margin-top:12px}
+.offer-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:.88rem;backdrop-filter:blur(12px);transition:all .3s}
+.offer-card:hover{border-color:rgba(124,58,237,.3);background:rgba(124,58,237,.04);transform:translateX(4px)}
+
+.action-bar{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.copy-box{background:rgba(255,255,255,.03);border:1px solid var(--glass-border);border-radius:10px;padding:12px;margin-top:12px;font-size:.85rem;white-space:pre-wrap;line-height:1.6;max-height:220px;overflow-y:auto;backdrop-filter:blur(8px)}
+
+/* Coin flip */
+.coin-container{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;gap:20px}
+.coin{width:120px;height:120px;border-radius:50%;position:relative;transform-style:preserve-3d;transition:transform .1s}
+.coin.flipping{animation:coinFlip 2s ease-out forwards}
+@keyframes coinFlip{
+  0%{transform:rotateY(0) scale(1)}
+  10%{transform:rotateY(360deg) scale(1.1) translateY(-20px)}
+  20%{transform:rotateY(720deg) scale(1.1) translateY(-30px)}
+  30%{transform:rotateY(1080deg) scale(1.1) translateY(-35px)}
+  50%{transform:rotateY(1440deg) scale(1.05) translateY(-25px)}
+  70%{transform:rotateY(1800deg) scale(1) translateY(-10px)}
+  85%{transform:rotateY(2160deg) scale(1) translateY(0)}
+  100%{transform:rotateY(2520deg) scale(1) translateY(0)}
+}
+.coin-face{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:700;backface-visibility:hidden}
+.coin-front{background:linear-gradient(135deg,#c9a54e,#f0d78c,#c9a54e);border:3px solid rgba(255,255,255,.2);color:#1a1a33;box-shadow:0 0 30px rgba(201,165,78,.3),inset 0 0 20px rgba(255,255,255,.2)}
+.coin-back{background:linear-gradient(135deg,#94a3b8,#cbd5e1,#94a3b8);border:3px solid rgba(255,255,255,.2);color:#1a1a33;transform:rotateY(180deg);box-shadow:0 0 30px rgba(148,163,184,.3),inset 0 0 20px rgba(255,255,255,.2)}
+.coin-btn{padding:14px 40px;font-size:1.1rem;border-radius:12px;background:linear-gradient(135deg,var(--silver),#cbd5e1);color:#0f172a;font-weight:700;box-shadow:0 0 20px rgba(148,163,184,.2);border:none;letter-spacing:.5px}
+.coin-btn:hover{box-shadow:0 0 30px rgba(148,163,184,.35);transform:translateY(-2px) scale(1.02)}
+.coin-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.coin-result{text-align:center;animation:fadeUp .5s cubic-bezier(.34,1.56,.64,1)}
+.coin-result .cr-icon{font-size:2rem;display:block;margin-bottom:8px}
+.coin-result .cr-text{font-size:1.1rem;font-weight:700}
+.coin-result.win .cr-text{color:var(--green)}
+.coin-result.lose .cr-text{color:var(--red)}
+.coin-result .cr-sub{font-size:.85rem;color:var(--muted);margin-top:4px}
+
+/* Section transitions */
+.section-fade{animation:fadeUp .4s cubic-bezier(.34,1.56,.64,1) both}
+
+.history-section{margin-top:16px}
+.history-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:12px}
+.history-table th{text-align:left;padding:8px 12px;background:rgba(255,255,255,.03);color:var(--muted);font-weight:600;text-transform:uppercase;font-size:.72rem;letter-spacing:.5px;border-bottom:1px solid var(--glass-border)}
+.history-table td{padding:8px 12px;border-bottom:1px solid var(--faint)}
+.history-table tr{transition:background .2s}
+.history-table tr:hover td{background:rgba(255,255,255,.03)}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:600}
+.tag-green{background:rgba(34,197,94,.1);color:var(--green)}
+.tag-amber{background:rgba(245,158,11,.1);color:var(--amber)}
+.tag-red{background:rgba(239,68,68,.1);color:var(--red)}
+.tag-silver{background:rgba(148,163,184,.1);color:var(--silver)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;animation:modalBgIn .3s}
+@keyframes modalBgIn{from{opacity:0}to{opacity:1}}
+.modal{background:rgba(20,20,40,.95);backdrop-filter:blur(24px);border:1px solid var(--glass-border);border-radius:var(--radius);padding:24px;max-width:700px;width:100%;max-height:85vh;overflow-y:auto;animation:modalIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal h2{margin-bottom:16px}
+.modal .step{background:rgba(255,255,255,.03);border:1px solid var(--glass-border);border-radius:10px;padding:16px;margin-bottom:12px}
+.modal .step-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#d4af5a);color:#000;font-size:.8rem;font-weight:700;margin-right:8px}
+.modal pre{background:rgba(0,0,0,.4);border:1px solid var(--glass-border);border-radius:8px;padding:12px;overflow-x:auto;font-size:.78rem;margin-top:8px;line-height:1.5;color:#a5f3a5;white-space:pre-wrap;word-break:break-all}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-weight:600;font-size:.9rem;z-index:200;animation:toastIn .4s cubic-bezier(.34,1.56,.64,1);backdrop-filter:blur(16px)}
+@keyframes toastIn{from{transform:translateY(20px) scale(.9);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.toast.success{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.25);box-shadow:0 0 20px rgba(34,197,94,.15)}
+.toast.error{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.25);box-shadow:0 0 20px rgba(239,68,68,.15)}
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="glass glass-glow header fade-up">
+  <div class="header-left">
+    <span class="logo">🎰</span>
+    <div><h1>Goodwill Gesture Calculator</h1><span style="color:var(--muted);font-size:.78rem">VIP Team Tool</span></div>
+  </div>
+  <div class="header-right">
+    <button class="btn-secondary btn-sm" onclick="showSetup()">⚙️ Setup</button>
+    <button class="btn-secondary btn-sm" onclick="resetForm()">↺ Reset</button>
+  </div>
+</div>
+
+<div class="setup-banner fade-up delay-1" id="setupBanner">
+  <span><span class="dot off" id="statusDot"></span><span id="statusText">Google Sheets not connected — click Setup to configure</span></span>
+  <button class="btn-secondary btn-sm" onclick="showSetup()">Configure</button>
+</div>
+
+<div class="grid">
+  <!-- INPUT PANEL -->
+  <div class="glass glass-glow fade-up delay-1">
+    <h2>📋 Player Details</h2>
+    <div class="form-row">
+      <div class="form-group"><label>Player ID / Username</label><input type="text" id="playerId" placeholder="e.g. VIP_John123"></div>
+      <div class="form-group"><label>Agent Name</label><input type="text" id="agentName" placeholder="Your name"></div>
+    </div>
+
+    <h3 style="margin-top:12px">Select VIP Tier</h3>
+    <div class="tier-grid">
+      <div class="tier-card tier-silver" onclick="selectTier('silver')" id="tc-silver"><span class="tier-icon">🥈</span><span class="tier-name">Silver</span></div>
+      <div class="tier-card tier-gold" onclick="selectTier('gold')" id="tc-gold"><span class="tier-icon">🥇</span><span class="tier-name">Gold</span></div>
+      <div class="tier-card tier-platinum" onclick="selectTier('platinum')" id="tc-platinum"><span class="tier-icon">💠</span><span class="tier-name">Platinum</span></div>
+      <div class="tier-card tier-black" onclick="selectTier('black')" id="tc-black"><span class="tier-icon">🖤</span><span class="tier-name">Black</span></div>
+    </div>
+
+    <!-- SILVER FLOW -->
+    <div id="silverSection" class="hidden">
+      <div class="form-row">
+        <div class="form-group full"><label>Notes (optional)</label><textarea id="silverNotes" placeholder="Any context about this player..."></textarea></div>
+      </div>
+      <button class="coin-btn" style="width:100%;margin-top:8px" onclick="flipCoin()" id="flipBtn">🪙 Flip the Coin</button>
+    </div>
+
+    <!-- STANDARD FLOW (Gold/Plat/Black) -->
+    <div id="standardSection" class="hidden">
+      <div class="form-row">
+        <div class="form-group"><label>Last Deposit Date</label><input type="date" id="lastDepositDate"></div>
+        <div class="form-group"><label>Last Goodwill Gesture</label>
+          <input type="date" id="lastGestureDate">
+          <div class="checkbox-row"><input type="checkbox" id="neverGesture" onchange="toggleNever()"><label for="neverGesture">Never / First time</label></div>
+        </div>
+      </div>
+      <h3 style="margin-top:12px">30-Day Financials</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Deposits ($)</label><input type="number" id="deposits" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="form-group"><label>Withdrawals ($)</label><input type="number" id="withdrawals" min="0" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Bonuses Already Given ($)</label><input type="number" id="bonuses" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="form-group"><label>&nbsp;</label></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full"><label>Notes (optional)</label><textarea id="notes" placeholder="Any context about this player..."></textarea></div>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:12px;font-size:1rem;margin-top:8px" onclick="calculate()">🎲 Calculate Gesture</button>
+    </div>
+
+    <!-- NO TIER SELECTED -->
+    <div id="noTierMsg" style="text-align:center;padding:20px;color:var(--muted);font-size:.9rem">
+      👆 Select a VIP tier above to continue
+    </div>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="glass glass-glow fade-up delay-2" id="resultsPanel" style="overflow-y:auto;max-height:90vh">
+    <div class="results-placeholder" id="placeholder">
+      <span class="icon">🎯</span>
+      <p>Select a tier and enter details<br>to see the recommendation</p>
+    </div>
+    <div id="resultsContent" class="hidden"></div>
+    <div id="coinContent" class="hidden"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="glass glass-glow history-section fade-up delay-3" style="margin-top:16px">
+  <h2>📜 Session History</h2>
+  <div id="historyEmpty" style="color:var(--muted);text-align:center;padding:20px;font-size:.9rem">No calculations yet this session</div>
+  <table class="history-table hidden" id="historyTable">
+    <thead><tr><th>Time</th><th>Player</th><th>Tier</th><th>Result</th><th>Format</th><th>Logged</th><th>Status</th></tr></thead>
+    <tbody id="historyBody"></tbody>
+  </table>
+</div>
+
+<!-- SETUP MODAL -->
+<div class="modal-overlay hidden" id="setupModal" onclick="if(event.target===this)closeSetup()">
+  <div class="modal">
+    <h2>⚙️ Google Sheets Setup</h2>
+    <p style="color:var(--muted);margin-bottom:16px;font-size:.9rem">Follow these steps to enable automatic logging.</p>
+    <div class="step"><p><span class="step-num">1</span><strong>Create a new Google Sheet</strong></p><p style="color:var(--muted);font-size:.85rem;margin-top:4px">Add these headers in Row 1:</p><pre>Timestamp | Agent | Player ID | Tier | Deposits | Withdrawals | Bonuses | Net Loss | Bonus % | Bonus Cap | Recency Days | Recency % | Conservative | Recommended | Maximum | Actual Value | Reward Format | Reward Output | Status | Notes</pre></div>
+    <div class="step"><p><span class="step-num">2</span><strong>Open Apps Script</strong></p><p style="color:var(--muted);font-size:.85rem;margin-top:4px">Go to <strong>Extensions → Apps Script</strong>, delete existing code, paste this:</p>
+      <pre id="appsScriptCode">function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var d = e.parameter;
+    sheet.appendRow([
+      d.timestamp, d.agent, d.playerId, d.tier,
+      d.deposits, d.withdrawals, d.bonuses, d.netLoss,
+      d.bonusPct, d.bonusCap, d.recencyDays, d.recencyMult,
+      d.conservative, d.recommended, d.maximum,
+      d.actualValue, d.rewardFormat, d.rewardOutput,
+      d.status, d.notes
+    ]);
+    return ContentService
+      .createTextOutput(JSON.stringify({status:"ok"}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally { lock.releaseLock(); }
+}
+
+function doGet() {
+  return ContentService
+    .createTextOutput("Goodwill Logger active");
+}</pre>
+      <button class="btn-secondary btn-sm" style="margin-top:8px" onclick="copyScript()">📋 Copy Script</button>
+    </div>
+    <div class="step"><p><span class="step-num">3</span><strong>Deploy as Web App</strong></p><p style="color:var(--muted);font-size:.85rem;margin-top:4px">Click <strong>Deploy → New Deployment → Web App</strong>. Set "Execute as" to <strong>Me</strong> and "Who has access" to <strong>Anyone</strong>. Copy the URL.</p></div>
+    <div class="step"><p><span class="step-num">4</span><strong>Paste your Web App URL below</strong></p><input type="text" id="sheetsUrl" placeholder="https://script.google.com/macros/s/..." style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn-green btn-sm" onclick="saveUrl()">💾 Save & Connect</button><button class="btn-red btn-sm" onclick="disconnectSheets()">Disconnect</button></div></div>
+    <button class="btn-secondary" style="width:100%;margin-top:12px" onclick="closeSetup()">Close</button>
+  </div>
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/a/macros/catchpointltd.net/s/AKfycbwUs1i-1xUTbvvCGmtTjHv7bd_727fPQ3sQYbyvBExlmpOiHq2V66bBAdfmWGFAX95x/exec';
+let sheetsUrl = SHEETS_URL;
+let history = [];
+let lastResult = null;
+let selectedFormat = 'cash';
+let currentTier = null;
+
+const TIERS = {
+  silver:   { bonusCap: 0, label: 'Silver 🥈', pct: '0%' },
+  gold:     { bonusCap: 0.10, label: 'Gold 🥇', pct: '10%' },
+  platinum: { bonusCap: 0.12, label: 'Platinum 💠', pct: '12%' },
+  black:    { bonusCap: 0.15, label: 'Black 🖤', pct: '15%' }
+};
+
+const RECENCY = [
+  { max: 1, mult: 0.10, label: '< 1 day (10%)' },
+  { max: 5, mult: 0.25, label: '2–5 days (25%)' },
+  { max: 10, mult: 0.50, label: '6–10 days (50%)' },
+  { max: 14, mult: 0.70, label: '11–14 days (70%)' },
+  { max: 21, mult: 0.85, label: '14–21 days (85%)' },
+  { max: 30, mult: 0.95, label: '21–30 days (95%)' },
+  { max: Infinity, mult: 1.00, label: '30+ days (100%)' }
+];
+
+const OFFERS = {
+  gold: ['Deposit $10 → Get 225 Coins for the Store!','Deposit $20 → Grab 500 Coins for the Store','Deposit $30 → 30% Deposit Bonus + 225 Coins','Deposit $50 → 50% Deposit Bonus + 450 Coins'],
+  platinum: ['Deposit $10 → Get 225 Coins for the Store!','Deposit $30 → 30% Deposit Bonus + 225 Coins','Deposit $50 → 30% Deposit Bonus + 600 Coins','Deposit $100 → 50% Deposit Bonus + 900 Coins'],
+  black: ['Deposit $20 → Get 450 Coins for the Store!','Deposit $50 → 50% Deposit Bonus','Deposit $100 → 50% Deposit Bonus + 1,100 Coins','Deposit $200 → 100% Deposit Bonus + 2,500 Coins']
+};
+
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const pct = n => (n * 100).toFixed(1) + '%';
+function getRecency(days) { if (days === null) return { mult: 1.0, label: 'No prior gesture (100%)' }; for (let b of RECENCY) if (days <= b.max) return b; return RECENCY[RECENCY.length - 1]; }
+function daysBetween(d1, d2) { return Math.floor((d2 - d1) / 86400000); }
+function toggleNever() { $('lastGestureDate').disabled = $('neverGesture').checked; if ($('neverGesture').checked) $('lastGestureDate').value = ''; }
+
+function getRewardFormats(v) {
+  return {
+    cash:  { icon:'💵', type:'Cash', value:v, display:fmt(v), note:'Credited directly — no wagering', coinRec:v<50 },
+    bonus: { icon:'🎁', type:'Bonus (10× WR)', value:v*2, display:fmt(v*2), note:'200% of value, 10× wagering required', coinRec:false },
+    spins: { icon:'🎰', type:'Free Spins', value:Math.round(v*10), display:Math.round(v*10)+' Free Spins', note:'10× the cash value in spins', coinRec:false },
+    coins: { icon:'🪙', type:'Coins', value:v, display:fmt(v)+' in Coins', note:'Store credit equivalent', coinRec:false }
+  };
+}
+
+// ── Tier Selection ──
+function selectTier(tier) {
+  currentTier = tier;
+  document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('active'));
+  $(`tc-${tier}`).classList.add('active');
+  $('noTierMsg').classList.add('hidden');
+
+  if (tier === 'silver') {
+    $('silverSection').classList.remove('hidden');
+    $('silverSection').classList.add('section-fade');
+    $('standardSection').classList.add('hidden');
+    $('resultsContent').classList.add('hidden');
+    $('coinContent').classList.remove('hidden');
+    $('coinContent').innerHTML = `<div class="coin-container">
+      <p style="color:var(--muted);font-size:.9rem;text-align:center">Silver tier players get a coin flip<br>to determine goodwill eligibility</p>
+      <div style="font-size:3rem;opacity:.3;animation:placeholderFloat 4s ease-in-out infinite">🪙</div>
+      <p style="color:var(--muted);font-size:.82rem">Enter player details and flip the coin</p>
+    </div>`;
+    $('placeholder').classList.add('hidden');
+  } else {
+    $('standardSection').classList.remove('hidden');
+    $('standardSection').classList.add('section-fade');
+    $('silverSection').classList.add('hidden');
+    $('coinContent').classList.add('hidden');
+    if (!lastResult || lastResult.tier !== tier) {
+      $('resultsContent').classList.add('hidden');
+      $('placeholder').classList.remove('hidden');
+    }
+  }
+}
+
+// ── Coin Flip (Silver) ──
+function flipCoin() {
+  const playerId = $('playerId').value.trim();
+  const agent = $('agentName').value.trim();
+  if (!playerId) return toast('Please enter a Player ID', true);
+  if (!agent) return toast('Please enter your Agent Name', true);
+
+  $('flipBtn').disabled = true;
+  const win = Math.random() < 0.5;
+  const notes = $('silverNotes').value.trim();
+
+  $('placeholder').classList.add('hidden');
+  $('resultsContent').classList.add('hidden');
+  $('coinContent').classList.remove('hidden');
+
+  $('coinContent').innerHTML = `<div class="coin-container">
+    <div class="coin flipping" id="theCoin">
+      <div class="coin-face coin-front">✓</div>
+      <div class="coin-face coin-back">✗</div>
+    </div>
+    <p style="color:var(--muted);font-size:.9rem;animation:fadeUp .3s both">Flipping...</p>
+  </div>`;
+
+  setTimeout(() => {
+    const icon = win ? '✅' : '🚫';
+    const text = win ? 'Approved — Offer a Goodwill Gesture' : 'Not this time';
+    const cls = win ? 'win' : 'lose';
+    const sub = win ? 'The player is eligible for a goodwill gesture. Use your discretion on the amount.' : 'The coin has spoken. No goodwill gesture this time.';
+
+    $('coinContent').innerHTML = `<div class="coin-container">
+      <div class="coin" style="transform:rotateY(${win ? 0 : 180}deg)">
+        <div class="coin-face coin-front">✓</div>
+        <div class="coin-face coin-back">✗</div>
+      </div>
+      <div class="coin-result ${cls}">
+        <span class="cr-icon">${icon}</span>
+        <span class="cr-text">${text}</span>
+        <p class="cr-sub">${sub}</p>
+      </div>
+      <div class="action-bar" style="justify-content:center">
+        <button class="btn-green btn-sm" onclick="logSilverToSheets(${win})" ${!sheetsUrl?'disabled':''}>📊 Log to Sheets</button>
+        <button class="btn-secondary btn-sm" onclick="resetCoin()">🔄 Flip Again</button>
+      </div>
+    </div>`;
+
+    lastResult = { playerId, agent, tier: 'silver', tierLabel: 'Silver 🥈', status: win ? 'APPROVED' : 'DECLINED', notes };
+    addHistory({ ...lastResult, netLoss: 'N/A', recommended: win ? 'Approved' : 'Declined', statusColor: win ? 'green' : 'red', isSilver: true });
+    $('flipBtn').disabled = false;
+  }, 2200);
+}
+
+function resetCoin() {
+  $('flipBtn').disabled = false;
+  $('coinContent').innerHTML = `<div class="coin-container">
+    <p style="color:var(--muted);font-size:.9rem;text-align:center">Silver tier players get a coin flip<br>to determine goodwill eligibility</p>
+    <div style="font-size:3rem;opacity:.3;animation:placeholderFloat 4s ease-in-out infinite">🪙</div>
+    <p style="color:var(--muted);font-size:.82rem">Enter player details and flip the coin</p>
+  </div>`;
+}
+
+async function logSilverToSheets(win) {
+  if (!sheetsUrl) return toast('Set up Google Sheets first!', true);
+  const r = lastResult;
+  const payload = {
+    timestamp: new Date().toISOString(), agent: r.agent, playerId: r.playerId, tier: r.tierLabel,
+    deposits: 'N/A', withdrawals: 'N/A', bonuses: 'N/A', netLoss: 'N/A',
+    bonusPct: 'N/A', bonusCap: 'N/A', recencyDays: 'N/A', recencyMult: 'N/A',
+    conservative: 'N/A', recommended: 'N/A', maximum: 'N/A',
+    actualValue: 'N/A', rewardFormat: 'Coin Flip', rewardOutput: win ? 'Approved' : 'Declined',
+    status: win ? 'APPROVED' : 'DECLINED', notes: r.notes
+  };
+  try {
+    const fd = new URLSearchParams(); Object.entries(payload).forEach(([k,v]) => fd.append(k,v));
+    await fetch(sheetsUrl, { method:'POST', mode:'no-cors', body: fd });
+    toast('✅ Logged to Google Sheets');
+    const lc = document.getElementById(`logged-${history.length}`); if (lc) lc.textContent = '✅';
+  } catch(e) { toast('Failed to log', true); }
+}
+
+// ── Standard Calculation (Gold/Plat/Black) ──
+function calculate() {
+  const playerId = $('playerId').value.trim();
+  const agent = $('agentName').value.trim();
+  const tier = currentTier;
+  const deposits = parseFloat($('deposits').value) || 0;
+  const withdrawals = parseFloat($('withdrawals').value) || 0;
+  const bonuses = parseFloat($('bonuses').value) || 0;
+  const neverGesture = $('neverGesture').checked;
+  const lastGestureVal = $('lastGestureDate').value;
+  const lastDepVal = $('lastDepositDate').value;
+  const notes = $('notes').value.trim();
+
+  if (!playerId) return toast('Please enter a Player ID', true);
+  if (!agent) return toast('Please enter your Agent Name', true);
+  if (!tier || tier === 'silver') return toast('Select a valid tier', true);
+
+  const tierCfg = TIERS[tier];
+  const netLoss = deposits - withdrawals - bonuses;
+  const bonusPctUsed = deposits > 0 ? bonuses / deposits : 0;
+  const bonusCapAmt = deposits * tierCfg.bonusCap;
+  let bonusHealth = bonusPctUsed <= tierCfg.bonusCap * 0.7 ? 'ok' : bonusPctUsed <= tierCfg.bonusCap ? 'warn' : 'over';
+
+  let recencyDays = null, recency;
+  if (neverGesture) recency = { mult: 1.0, label: 'No prior gesture (100%)' };
+  else if (lastGestureVal) { recencyDays = daysBetween(new Date(lastGestureVal), new Date()); recency = getRecency(recencyDays); }
+  else recency = { mult: 1.0, label: 'Not specified (100%)' };
+
+  let status, statusLabel, declineReasons = [];
+  let conservative = 0, recommended = 0, maximum = 0;
+
+  if (deposits < 10) { status = 'red'; statusLabel = 'NOT ELIGIBLE'; declineReasons.push('30-day deposits below $10 minimum'); }
+  else if (netLoss <= 0) { status = 'red'; statusLabel = 'NOT ELIGIBLE'; declineReasons.push('Player is in profit (no net loss)'); }
+  else {
+    conservative = Math.round(netLoss * 0.05 * recency.mult * 100) / 100;
+    recommended  = Math.round(netLoss * 0.075 * recency.mult * 100) / 100;
+    maximum      = Math.round(netLoss * 0.10 * recency.mult * 100) / 100;
+    if (recommended < 5) { status = 'amber'; statusLabel = 'BORDERLINE'; }
+    else if (recency.mult <= 0.25) { status = 'amber'; statusLabel = 'BORDERLINE'; }
+    else { status = 'green'; statusLabel = 'ELIGIBLE'; }
+  }
+
+  selectedFormat = 'cash';
+  lastResult = {
+    playerId, agent, tier, tierLabel: tierCfg.label, tierPct: tierCfg.pct,
+    bonusCap: tierCfg.bonusCap, bonusCapAmt, deposits, withdrawals, bonuses, netLoss,
+    bonusPctUsed, bonusHealth, recencyDays, recencyMult: recency.mult, recencyLabel: recency.label,
+    conservative, recommended, maximum, status, statusLabel, declineReasons, notes,
+    lastGestureDate: neverGesture ? 'Never' : (lastGestureVal || 'N/A'), lastDepositDate: lastDepVal || 'N/A'
+  };
+  renderResults(lastResult);
+  addHistory({ ...lastResult, statusColor: status, isSilver: false });
+}
+
+function renderResults(r) {
+  $('placeholder').classList.add('hidden');
+  $('coinContent').classList.add('hidden');
+  const el = $('resultsContent');
+  el.classList.remove('hidden');
+
+  const statusIcon = r.status === 'green' ? '✅' : r.status === 'amber' ? '⚠️' : '🚫';
+  let html = `<div class="status-badge status-${r.status}">${statusIcon} ${r.statusLabel}</div>`;
+  if (r.declineReasons.length) html += `<div style="margin-bottom:12px;color:var(--red);font-size:.9rem">${r.declineReasons.map(d => '• ' + d).join('<br>')}</div>`;
+
+  html += `<h3>Bonus Health</h3><div class="bonus-health">`;
+  const hCls = r.bonusHealth === 'ok' ? 'health-ok' : r.bonusHealth === 'warn' ? 'health-warn' : 'health-over';
+  const hLabel = r.bonusHealth === 'ok' ? '✅ Healthy' : r.bonusHealth === 'warn' ? '⚠️ Near Cap' : '🚫 Over Cap';
+  html += `<div class="health-card ${hCls}">Standard Bonus Usage<span class="hl">${pct(r.bonusPctUsed)} of ${r.tierPct} cap</span></div>`;
+  html += `<div class="health-card ${hCls}">${hLabel}<span class="hl">${fmt(r.bonuses)} / ${fmt(r.bonusCapAmt)}</span></div></div>`;
+
+  html += `<h3>Calculation Breakdown</h3><div class="breakdown">`;
+  html += `<div class="row"><span>Deposits (30d)</span><span>${fmt(r.deposits)}</span></div>`;
+  html += `<div class="row"><span>Withdrawals (30d)</span><span class="red">− ${fmt(r.withdrawals)}</span></div>`;
+  html += `<div class="row"><span>Bonuses Given (30d)</span><span class="red">− ${fmt(r.bonuses)}</span></div>`;
+  html += `<div class="divider"></div>`;
+  html += `<div class="row"><span><strong>Net Loss (House Keeps)</strong></span><span class="${r.netLoss > 0 ? 'green' : 'red'}"><strong>${fmt(r.netLoss)}</strong></span></div>`;
+  if (r.status !== 'red') {
+    html += `<div class="divider"></div>`;
+    html += `<div class="row"><span>Gesture Range (5–10%)</span><span>${fmt(r.netLoss * 0.05)} – ${fmt(r.netLoss * 0.10)}</span></div>`;
+    html += `<div class="row"><span>Recency Multiplier</span><span>${r.recencyLabel}</span></div>`;
+  }
+  html += `</div>`;
+
+  if (r.status !== 'red') {
+    html += `<h3>Gesture Range (after recency)</h3><div class="range-display">
+      <div class="range-card range-conservative">Conservative (5%)<span class="amount">${fmt(r.conservative)}</span></div>
+      <div class="range-card range-recommended">⭐ Recommended (7.5%)<span class="amount">${fmt(r.recommended)}</span></div>
+      <div class="range-card range-max">Maximum (10%)<span class="amount">${fmt(r.maximum)}</span></div></div>`;
+    html += `<div class="form-group" style="margin:12px 0"><label>Actual Gesture Value ($)</label>
+      <input type="number" id="actualValue" value="${r.recommended.toFixed(2)}" min="0" max="${r.maximum.toFixed(2)}" step="0.01" oninput="updateFormats()"></div>`;
+    html += `<h3>Reward Format</h3><p style="color:var(--muted);font-size:.82rem;margin-bottom:8px">Click to select delivery method:</p><div class="reward-grid" id="rewardGrid"></div>`;
+  }
+
+  if (r.status === 'red') {
+    html += `<div style="margin-top:16px"><h3>💎 Offer a Deposit Incentive Instead</h3><p style="color:var(--muted);font-size:.85rem;margin-bottom:8px">Since the player isn't eligible, suggest one of these:</p>${renderOffers(r.tier)}</div>`;
+  }
+  if (r.status === 'amber') {
+    html += `<div style="margin-top:16px;padding:14px;background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.12);border-radius:10px"><p style="font-size:.9rem;color:var(--amber);font-weight:600;margin-bottom:8px">⚠️ Low-value gesture — consider a Deposit Incentive instead:</p>${renderOffers(r.tier)}</div>`;
+  }
+
+  html += `<h3 style="margin-top:16px">📝 Agent Summary</h3><div class="copy-box" id="summaryBox"></div>`;
+  html += `<div class="action-bar"><button class="btn-primary" onclick="copySummary()">📋 Copy Summary</button><button class="btn-green" onclick="logToSheets()" ${!sheetsUrl?'disabled':''}>📊 Log to Sheets</button></div>`;
+
+  el.innerHTML = html;
+  if (r.status !== 'red') updateFormats(); else updateSummary();
+}
+
+function updateFormats() {
+  const val = parseFloat(document.getElementById('actualValue')?.value) || lastResult.recommended;
+  const formats = getRewardFormats(val);
+  const grid = document.getElementById('rewardGrid');
+  if (!grid) return;
+  grid.innerHTML = Object.entries(formats).map(([key, f]) => {
+    const sel = key === selectedFormat ? ' selected' : '';
+    let extra = f.coinRec ? `<span class="coin-rec">⚠️ Under $50 — recommend awarding as Coins</span>` : '';
+    return `<div class="reward-card${sel}" onclick="selectFormat('${key}')"><span class="reward-check">✓</span><span class="reward-icon">${f.icon}</span><span class="reward-type">${f.type}</span><span class="reward-value">${f.display}</span><span class="reward-note">${f.note}</span>${extra}</div>`;
+  }).join('');
+  updateSummary();
+}
+function selectFormat(f) { selectedFormat = f; updateFormats(); }
+function updateSummary() { const b = document.getElementById('summaryBox'); if (b) b.textContent = buildSummary(lastResult); }
+
+function renderOffers(tier) {
+  return '<div class="offers-grid">' + OFFERS[tier].map(o => `<div class="offer-card"><span style="color:var(--purple)">💎</span><span>${o}</span></div>`).join('') + '</div>';
+}
+
+function buildSummary(r) {
+  let s = `🎰 GOODWILL GESTURE — ${r.playerId}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nTier: ${r.tierLabel}  |  Agent: ${r.agent}\nLast Deposit: ${r.lastDepositDate}\nLast Gesture: ${r.lastGestureDate}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+  s += `Deposits (30d):    ${fmt(r.deposits)}\nWithdrawals (30d): ${fmt(r.withdrawals)}\nBonuses (30d):     ${fmt(r.bonuses)}\nNet Loss:          ${fmt(r.netLoss)}\nBonus Health:      ${pct(r.bonusPctUsed)} of ${r.tierPct} cap\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+  if (r.status === 'green' || r.status === 'amber') {
+    const actual = parseFloat(document.getElementById('actualValue')?.value) || r.recommended;
+    const chosen = getRewardFormats(actual)[selectedFormat];
+    s += `Recency:        ${r.recencyLabel}\nRange:          ${fmt(r.conservative)} – ${fmt(r.maximum)}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    s += r.status === 'green' ? `✅ APPROVED\n` : `⚠️ BORDERLINE — Low value, consider deposit incentive\n`;
+    s += `Value:          ${fmt(actual)}\nFormat:         ${chosen.icon} ${chosen.type}\nDelivered As:   ${chosen.display}\n`;
+    if (selectedFormat === 'cash' && actual < 50) s += `⚠️ Note:        Under $50 — consider Coins instead\n`;
+  } else {
+    s += `🚫 NOT ELIGIBLE\n`; r.declineReasons.forEach(d => s += `  • ${d}\n`); s += `→ Offer deposit incentive\n`;
+  }
+  if (r.notes) s += `\nNotes: ${r.notes}\n`;
+  return s;
+}
+
+// ── History ──
+function addHistory(r) {
+  history.unshift(r);
+  $('historyEmpty').classList.add('hidden');
+  $('historyTable').classList.remove('hidden');
+  const isSilver = r.isSilver;
+  const tagCls = isSilver ? (r.status === 'APPROVED' ? 'tag-green' : 'tag-red') : `tag-${r.statusColor}`;
+  const tagText = isSilver ? r.status : r.statusLabel;
+  const resultText = isSilver ? r.recommended : (r.statusColor !== 'red' ? fmt(r.recommended) : '—');
+  const row = `<tr style="animation:fadeUp .3s both">
+    <td>${new Date().toLocaleTimeString()}</td>
+    <td><strong>${r.playerId}</strong></td>
+    <td>${r.tierLabel}</td>
+    <td>${resultText}</td>
+    <td id="fmt-${history.length}">${isSilver ? 'Coin Flip' : '—'}</td>
+    <td id="logged-${history.length}">—</td>
+    <td><span class="tag ${tagCls}">${tagText}</span></td></tr>`;
+  $('historyBody').insertAdjacentHTML('afterbegin', row);
+}
+
+// ── Google Sheets ──
+async function logToSheets() {
+  if (!sheetsUrl) return toast('Set up Google Sheets first!', true);
+  if (!lastResult) return;
+  const r = lastResult;
+  const actual = parseFloat(document.getElementById('actualValue')?.value) || r.recommended;
+  const chosen = getRewardFormats(actual)[selectedFormat];
+  const payload = {
+    timestamp: new Date().toISOString(), agent: r.agent, playerId: r.playerId, tier: r.tierLabel,
+    deposits: r.deposits, withdrawals: r.withdrawals, bonuses: r.bonuses, netLoss: r.netLoss,
+    bonusPct: pct(r.bonusPctUsed), bonusCap: r.tierPct,
+    recencyDays: r.recencyDays ?? 'N/A', recencyMult: pct(r.recencyMult),
+    conservative: r.conservative, recommended: r.recommended, maximum: r.maximum,
+    actualValue: actual, rewardFormat: chosen.type, rewardOutput: chosen.display,
+    status: r.statusLabel, notes: r.notes
+  };
+  try {
+    const fd = new URLSearchParams(); Object.entries(payload).forEach(([k,v]) => fd.append(k,v));
+    await fetch(sheetsUrl, { method:'POST', mode:'no-cors', body: fd });
+    toast('✅ Logged to Google Sheets');
+    const lc = document.getElementById(`logged-${history.length}`); if (lc) lc.textContent = '✅';
+    const fc = document.getElementById(`fmt-${history.length}`); if (fc) fc.textContent = chosen.type;
+  } catch(e) { toast('Failed to log', true); }
+}
+
+// ── Setup ──
+function showSetup() { $('setupModal').classList.remove('hidden'); }
+function closeSetup() { $('setupModal').classList.add('hidden'); }
+function saveUrl() {
+  const url = $('sheetsUrl').value.trim();
+  if (!url.startsWith('https://script.google.com')) return toast('Invalid URL', true);
+  sheetsUrl = url; $('statusDot').className = 'dot on';
+  $('statusText').textContent = 'Google Sheets connected ✓';
+  $('setupBanner').className = 'setup-banner connected';
+  toast('✅ Connected!'); closeSetup();
+}
+function disconnectSheets() {
+  sheetsUrl = ''; $('sheetsUrl').value = '';
+  $('statusDot').className = 'dot off';
+  $('statusText').textContent = 'Google Sheets not connected';
+  $('setupBanner').className = 'setup-banner'; toast('Disconnected');
+}
+function copyScript() { navigator.clipboard.writeText($('appsScriptCode').textContent); toast('📋 Script copied!'); }
+function copySummary() { const b = document.getElementById('summaryBox'); if (b) { navigator.clipboard.writeText(b.textContent); toast('📋 Summary copied!'); } }
+function resetForm() {
+  ['playerId','agentName','deposits','withdrawals','bonuses','notes','silverNotes','lastGestureDate','lastDepositDate'].forEach(id => { const e = $(id); if (e) e.value = ''; });
+  if ($('neverGesture')) { $('neverGesture').checked = false; $('lastGestureDate').disabled = false; }
+  document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('active'));
+  $('silverSection').classList.add('hidden'); $('standardSection').classList.add('hidden');
+  $('noTierMsg').classList.remove('hidden');
+  $('resultsContent').classList.add('hidden'); $('coinContent').classList.add('hidden');
+  $('placeholder').classList.remove('hidden');
+  currentTier = null; lastResult = null;
+}
+function toast(msg, isError) {
+  const t = document.createElement('div'); t.className = 'toast ' + (isError ? 'error' : 'success');
+  t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => { t.style.transition = 'all .3s'; t.style.opacity = '0'; t.style.transform = 'translateY(10px)'; setTimeout(() => t.remove(), 300); }, 2500);
+}
+
+const today = new Date().toISOString().split('T')[0];
+$('lastDepositDate').max = today; $('lastGestureDate').max = today;
+if (SHEETS_URL && SHEETS_URL.startsWith('https://script.google.com')) {
+  $('statusDot').className = 'dot on';
+  $('statusText').textContent = 'Google Sheets connected ✓';
+  $('setupBanner').className = 'setup-banner connected';
+}
+</script>
+</body>
+</html>
