@@ -343,7 +343,7 @@ function doGet() {
 </div>
 
 <script>
-const SHEETS_URL = 'https://script.google.com/a/macros/catchpointltd.net/s/AKfycbwUs1i-1xUTbvvCGmtTjHv7bd_727fPQ3sQYbyvBExlmpOiHq2V66bBAdfmWGFAX95x/exec';
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyWL8fjUT1g06rvWeZyAEKUCj6GDkQmu4mb5ZFc6yFCv56XdTQRnAmf0a0o8lfsfqoT/exec';
 let sheetsUrl = SHEETS_URL;
 let history = [];
 let lastResult = null;
@@ -484,12 +484,12 @@ async function logSilverToSheets(win) {
   if (!sheetsUrl) return toast('Set up Google Sheets first!', true);
   const r = lastResult;
   const payload = {
-    timestamp: new Date().toISOString(), agent: r.agent, playerId: r.playerId, tier: r.tierLabel,
-    deposits: 'N/A', withdrawals: 'N/A', bonuses: 'N/A', netLoss: 'N/A',
-    bonusPct: 'N/A', bonusCap: 'N/A', recencyDays: 'N/A', recencyMult: 'N/A',
-    conservative: 'N/A', recommended: 'N/A', maximum: 'N/A',
-    actualValue: 'N/A', rewardFormat: 'Coin Flip', rewardOutput: win ? 'Approved' : 'Declined',
-    status: win ? 'APPROVED' : 'DECLINED', notes: r.notes
+    timestamp: new Date().toISOString(), agent: r.agent, playerId: r.playerId, tier: 'Silver 🥈',
+    deposits: '', withdrawals: '', bonuses: '', netLoss: '',
+    bonusPct: '', bonusCap: '', recencyDays: '', recencyMult: '',
+    conservative: '', recommended: '', maximum: '',
+    actualValue: '', rewardFormat: win ? 'Yes' : 'No', rewardOutput: '',
+    status: '', notes: r.notes || ''
   };
   try {
     const fd = new URLSearchParams(); Object.entries(payload).forEach(([k,v]) => fd.append(k,v));
